@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.panchalyash2428.twa",
+        "sha256_cert_fingerprints": ["5A:39:BF:87:B4:D5:15:9E:D0:E3:03:BE:2F:1F:81:3B:AF:1E:B1:F7:79:0F:8B:0B:8C:0D:37:CA:9E:E1:07:FE"]
+      }
+    }]
