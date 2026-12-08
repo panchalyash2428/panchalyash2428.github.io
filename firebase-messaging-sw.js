@@ -12,9 +12,18 @@ firebase.initializeApp({
   appId: "1:434265085817:web:540afdd1bf70358c0581a8"
 });
 const messaging = firebase.messaging();
-messaging.onBackgroundMessage(p => {
-  const n = p.notification || {};
-  self.registration.showNotification(n.title || "Juned Tuition Classes", {body: n.body || "", icon: "icon-192.png", badge: "icon-192.png"});
+messaging.onBackgroundMessage(async p => {
+  const n = p.notification || {}, d = p.data || {}, title = n.title || d.title || "Juned Tuition Classes", body = n.body || d.body || "";
+  // keep it in the notification list (same place the app reads from)
+  try {
+    const c = await caches.open("jtc-inbox"), key = new URL("./__inbox.json", self.registration.scope).href, r = await c.match(key), list = r ? await r.json() : [];
+    if (!list.some(x => x.title === title && x.body === body && Math.abs(x.t - Date.now()) < 60000)) list.unshift({t: Date.now(), title, body});
+    await c.put(key, new Response(JSON.stringify(list.slice(0, 30)), {headers: {"content-type": "application/json"}}));
+  } catch (e) {}
+  // tell any open window so the bell updates at once
+  const cl = await clients.matchAll({type: "window", includeUncontrolled: true}); cl.forEach(w => w.postMessage({type: "jtc-push"}));
+  // when the message has a "notification" part, Firebase already shows it, so only show it ourselves for data-only messages
+  if (!p.notification) await self.registration.showNotification(title, {body, icon: "icon-192.png", badge: "icon-192.png"});
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
